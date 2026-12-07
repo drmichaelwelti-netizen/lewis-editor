@@ -100,6 +100,9 @@ code{font-family:var(--font-mono);font-size:.92em;background:#eef3f4;padding:1px
 #hint b{color:var(--ink)}
 #viewctl{position:absolute;top:10px;right:10px;display:flex;flex-direction:column;gap:6px}
 #viewctl .btn{box-shadow:0 2px 8px rgba(16,38,46,.1)}
+#gridBtn{margin-top:6px}
+#gridBtn[aria-pressed="true"]{color:var(--accent);border-color:var(--accent);background:var(--accent-tint)}
+#gridBtn[aria-pressed="false"]{color:var(--muted)}
 #selbar{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);display:none;flex-direction:column;gap:6px;padding:8px;max-width:calc(100% - 24px);width:max-content;background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:0 8px 28px rgba(16,38,46,.16)}
 #selbar.on{display:flex}
 .selrow{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;align-items:center}
@@ -176,6 +179,7 @@ th{color:var(--muted);font-weight:600}
       <button class="btn icon" id="zoomIn" aria-label="Vergrössern" title="Vergrössern"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M8 11h6M11 8v6M16.5 16.5L21 21"/></svg></button>
       <button class="btn icon" id="fitBtn" aria-label="Ganze Zeichnung zeigen" title="Einpassen"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
       <button class="btn icon" id="zoomOut" aria-label="Verkleinern" title="Verkleinern"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M8 11h6M16.5 16.5L21 21"/></svg></button>
+      <button class="btn icon" id="gridBtn" aria-pressed="true" aria-label="Punkteraster ein- oder ausblenden" title="Punkteraster ein- oder ausblenden"><svg viewBox="0 0 24 24" style="fill:currentColor;stroke:none"><circle cx="6" cy="6" r="1.6"/><circle cx="12" cy="6" r="1.6"/><circle cx="18" cy="6" r="1.6"/><circle cx="6" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="18" cy="12" r="1.6"/><circle cx="6" cy="18" r="1.6"/><circle cx="12" cy="18" r="1.6"/><circle cx="18" cy="18" r="1.6"/></svg></button>
     </div>
     <div id="empty"><div>Wähle oben ein <b>Element</b> und tippe auf die Fläche.<br>Tippst du danach auf ein Atom, wird ein neues Atom angebunden.</div></div>
     <div id="hint"></div>
@@ -233,6 +237,7 @@ th{color:var(--muted);font-weight:600}
     <ul>
       <li><b>Zwei Finger</b> auf der Fläche: zoomen und verschieben. Im Werkzeug «Zeichnen» verschiebt auch das Ziehen auf der leeren Fläche die Ansicht.</li>
       <li><b>Lupen</b> rechts oben auf der Fläche: vergrössern und verkleinern. Der Knopf dazwischen zeigt die ganze Zeichnung.</li>
+      <li><b>Punkte-Knopf</b> unter den Lupen: blendet das Punkteraster im Hintergrund ein und aus.</li>
       <li><b>PSE</b> blendet das Periodensystem aus, damit du mehr Platz hast. Häufige Elemente bleiben dann als Kurzwahl sichtbar.</li>
       <li>Tasten <span class="kbd">1</span> und <span class="kbd">2</span> wechseln zwischen «Zeichnen» und «Auswählen».</li>
     </ul>
@@ -1170,6 +1175,18 @@ $('cv').textContent = CODE_VERSION;
 if (!CONFIG.radikale) $('radGroup').hidden = true;
 if (solutions.length) $('checkBtn').hidden = false;
 if (EXAM_KEY) $('teacher').hidden = true;
+var gridOn = true;
+try { if (localStorage.getItem('lewis-editor:gitter') === '0') gridOn = false; } catch (e) {}
+function applyGrid(){
+  $('gridRect').style.display = gridOn ? '' : 'none';
+  $('gridBtn').setAttribute('aria-pressed', gridOn);
+}
+$('gridBtn').addEventListener('click', function(){
+  gridOn = !gridOn;
+  try { localStorage.setItem('lewis-editor:gitter', gridOn ? '1' : '0'); } catch (e) {}
+  applyGrid();
+});
+applyGrid();
 buildPSE();
 sizePSE();
 if (window.innerHeight < 620) S.pseOpen = false;
